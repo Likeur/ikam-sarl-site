@@ -1,0 +1,35 @@
+---
+import { symbol, word } from '../data/logo';
+// Logo IKAM vectorisé depuis la charte (symbole + logotype).
+// variant : 'horizontal' | 'symbol' | 'wordmark'
+interface Props {
+  variant?: 'horizontal' | 'symbol' | 'wordmark';
+  symbolClass?: string;
+  wordClass?: string;
+  class?: string;
+  title?: string;
+}
+const {
+  variant = 'horizontal',
+  symbolClass = 'fill-gold',
+  wordClass = 'fill-navy',
+  class: cls = '',
+  title = 'IKAM SARL',
+} = Astro.props;
+
+const viewBox =
+  variant === 'symbol' ? '0 0 115.61 78.85' : variant === 'wordmark' ? '136.99 17.88 262.07 52.19' : '0 0 399.06 78.85';
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox={viewBox}
+  class={cls}
+  role={title ? 'img' : undefined}
+  aria-label={title || undefined}
+  aria-hidden={title ? undefined : 'true'}
+>
+  {title && <title>{title}</title>}
+  {variant !== 'wordmark' && <g class={symbolClass}>{symbol.map((d) => <path d={d} />)}</g>}
+  {variant !== 'symbol' && <g class={wordClass}>{word.map((d) => <path d={d} />)}</g>}
+</svg>

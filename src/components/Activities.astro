@@ -1,0 +1,34 @@
+---
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+import Photo from './Photo.astro';
+import SectionHeading from './SectionHeading.astro';
+import { activities } from '../data/site';
+
+// Chaque carte apparaît différemment, pour éviter la répétition.
+const anims = ['left', 'right', 'up', 'center', 'center', 'up', 'right', 'left'] as const;
+---
+
+<section id="activites" class="relative isolate overflow-hidden bg-navy-deep py-24 text-white sm:py-28">
+  <Logo variant="symbol" class="pointer-events-none absolute -right-40 -top-20 -z-10 w-[640px] opacity-[0.04]" symbolClass="fill-white" title="" />
+  <div class="container-ikam">
+    <SectionHeading title="Une expertise diversifiée, des opportunités multiples." tone="dark" class="max-w-2xl" />
+
+    <ul class="mt-14 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:gap-x-12 lg:gap-y-16">
+      {
+        activities.map((a, i) => (
+          <li>
+            <Photo src={a.image} alt={a.alt} width={640} ratio={9 / 16} sizes="(min-width: 1280px) 600px, (min-width: 640px) 50vw, 100vw" class="aspect-[16/9]" anim={anims[i % anims.length]} delay={(i % 2) * 90} />
+            <div data-reveal style={`--d:${(i % 2) * 90 + 150}ms`}>
+              <div class="mt-5 flex items-center gap-3">
+                <Icon name={a.icon} class="size-6 shrink-0 text-gold" />
+                <h3 class="text-xl font-bold leading-snug">{a.title}</h3>
+              </div>
+              <p class="mt-2 max-w-xl leading-relaxed text-white/60">{a.text}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,103 @@
+---
+// Écran d'ouverture : le symbole IKAM se dessine au trait, se remplit d'or,
+// puis l'écran se lève sur le site. Joué une fois par session.
+import { symbol } from '../data/logo';
+// Ordre de tracé : lames centrales puis lames extérieures.
+const order = [2, 0, 3, 1];
+---
+
+<div id="loader" aria-hidden="true">
+  <svg viewBox="-2 -2 119.61 82.85" class="loader-symbol">
+    {order.map((idx, i) => <path d={symbol[idx]} pathLength="1" style={`--i:${i}`} />)}
+  </svg>
+</div>
+
+<style>
+  #loader {
+    display: none;
+  }
+  :global(.js:not(.no-loader)) #loader {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    background: var(--color-navy-deep);
+    border-bottom: 2px solid var(--color-gold);
+    animation: loader-out 0.9s cubic-bezier(0.76, 0, 0.24, 1) 2.15s forwards;
+  }
+  .loader-symbol {
+    width: 7.5rem;
+    overflow: visible;
+    animation: symbol-out 0.6s cubic-bezier(0.76, 0, 0.24, 1) 2s forwards;
+  }
+  .loader-symbol path {
+    fill: var(--color-gold);
+    fill-opacity: 0;
+    stroke: var(--color-gold);
+    stroke-width: 1.2px;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation:
+      draw 1s cubic-bezier(0.65, 0, 0.35, 1) calc(0.15s + var(--i) * 0.12s) forwards,
+      fill 0.5s ease calc(1.2s + var(--i) * 0.06s) forwards;
+  }
+  @keyframes draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes fill {
+    to {
+      fill-opacity: 1;
+    }
+  }
+  @keyframes symbol-out {
+    to {
+      transform: translateY(-24px);
+      opacity: 0;
+    }
+  }
+  @keyframes loader-out {
+    to {
+      transform: translateY(-100%);
+      visibility: hidden;
+    }
+  }
+  :global(html.js:not(.no-loader):not(.is-ready)) {
+    overflow: hidden;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.js:not(.no-loader)) #loader {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const root = document.documentElement;
+  const loader = document.getElementById('loader');
+  let done = false;
+  // Le site commence à apparaître au moment où l'écran se lève.
+  const ready = () => {
+    if (done) return;
+    done = true;
+    root.classList.add('is-ready');
+    try {
+      sessionStorage.setItem('ikam-loaded', '1');
+    } catch {}
+    window.dispatchEvent(new Event('ikam:ready'));
+  };
+
+  if (root.classList.contains('no-loader') || !loader || getComputedStyle(loader).display === 'none') {
+    loader?.remove();
+    ready();
+  } else {
+    setTimeout(ready, 2150);
+    loader.addEventListener('animationend', (e) => {
+      if (e.target === loader) loader.remove();
+    });
+    setTimeout(() => loader.remove(), 4000); // filet de sécurité
+  }
+</script>

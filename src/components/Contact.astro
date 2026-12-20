@@ -1,0 +1,43 @@
+---
+import Icon from './Icon.astro';
+import Split from './Split.astro';
+import SectionHeading from './SectionHeading.astro';
+import { site, photos } from '../data/site';
+
+const { contact } = site;
+const items = [
+  { icon: 'mapPin', label: 'Adresse', value: contact.address },
+  { icon: 'phone', label: 'Téléphone', value: contact.phone, href: contact.phone && `tel:${contact.phone.replace(/\s/g, '')}` },
+  { icon: 'mail', label: 'E-mail', value: contact.email, href: contact.email && `mailto:${contact.email}` },
+  { icon: 'globe', label: 'Localisation', value: contact.location },
+] as const;
+---
+
+<Split id="contact" src={photos.bureau.src} alt={photos.bureau.alt} side="right" anim="up">
+    <div>
+      <SectionHeading title="Construisons ensemble de nouvelles opportunités." />
+      <p data-reveal class="mt-6 text-lg leading-relaxed text-navy/75">
+        Vous souhaitez collaborer avec IKAM SARL, soumettre un projet ou explorer une opportunité commerciale ? Notre équipe est disponible pour échanger avec vous et étudier vos propositions.
+      </p>
+
+      <ul class="mt-8 border-t border-navy/10">
+        {
+          items.map((it, i) => (
+            <li data-reveal style={`--d:${i * 80}ms`} class="flex items-center gap-4 border-b border-navy/10 py-4">
+              <span class="shrink-0 text-emerald">
+                <Icon name={it.icon} class="size-6" />
+              </span>
+              <div>
+                <p class="text-sm text-navy/55">{it.label}</p>
+                {'href' in it && it.href ? (
+                  <a href={it.href} class="font-semibold hover:underline">{it.value}</a>
+                ) : (
+                  <p class:list={['font-semibold', !it.value && 'italic text-navy/40']}>{it.value || 'Bientôt disponible'}</p>
+                )}
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+</Split>

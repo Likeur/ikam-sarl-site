@@ -1,0 +1,151 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { nav, site } from '../data/site';
+
+const { alwaysSolid = false } = Astro.props as { alwaysSolid?: boolean };
+---
+
+<header
+  id="site-header"
+  data-always={alwaysSolid ? 'true' : undefined}
+  data-solid={alwaysSolid ? 'true' : undefined}
+  class="fixed inset-x-0 top-0 z-50 transition-colors duration-300 data-[solid=true]:bg-navy data-[menu=open]:bg-transparent"
+>
+  <div class="container-ikam flex h-18 items-center justify-between gap-6">
+    <a href="/#accueil" class="shrink-0" aria-label="IKAM SARL, accueil">
+      <Logo class="h-7 w-auto sm:h-8" wordClass="fill-white" />
+    </a>
+
+    <nav aria-label="Navigation principale" class="hidden lg:block">
+      <ul class="flex items-center gap-8 text-sm font-medium text-white/80">
+        {
+          nav.slice(0, -1).map((item) => (
+            <li>
+              <a href={item.href} class="py-2 hover:text-white">{item.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-3">
+      <a href="/#contact" class="hidden items-center gap-2 rounded-full bg-gold px-5 py-2.5 text-sm font-semibold text-navy hover:bg-gold-soft sm:inline-flex">
+        Nous contacter
+      </a>
+      <button
+        id="menu-toggle"
+        type="button"
+        class="relative size-11 text-white lg:hidden"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        aria-label="Ouvrir le menu"
+      >
+        <span class="burger-line absolute left-2.5 right-2.5 top-[18px] h-[1.5px] bg-current"></span>
+        <span class="burger-line absolute left-2.5 right-2.5 top-[25px] h-[1.5px] bg-current"></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div id="mobile-menu" class="mobile-menu fixed inset-0 z-40 flex h-dvh flex-col bg-navy text-white lg:hidden" inert>
+  <nav aria-label="Navigation mobile" class="container-ikam flex flex-1 flex-col justify-center pt-18">
+    <ul class="space-y-1">
+      {
+        nav.map((item, i) => (
+          <li class="menu-item" style={`--i:${i}`}>
+            <a href={item.href} class="flex items-center justify-between py-3 text-3xl font-semibold tracking-tight">
+              {item.label}
+              <Icon name="arrowRight" class="size-6 text-gold" />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+  <div class="menu-item container-ikam pb-10 text-sm text-white/60" style={`--i:${nav.length}`}>
+    <Logo variant="symbol" class="mb-4 h-6 w-auto" title="" />
+    <p>{site.name}</p>
+    <p>{site.contact.location}</p>
+  </div>
+</div>
+
+<style>
+  .mobile-menu {
+    clip-path: inset(0 0 100% 0);
+    visibility: hidden;
+    transition:
+      clip-path 0.55s cubic-bezier(0.76, 0, 0.24, 1),
+      visibility 0s linear 0.55s;
+  }
+  .mobile-menu[data-open='true'] {
+    clip-path: inset(0 0 0 0);
+    visibility: visible;
+    transition: clip-path 0.6s cubic-bezier(0.76, 0, 0.24, 1);
+  }
+  .menu-item {
+    opacity: 0;
+    transform: translateY(16px);
+    transition:
+      opacity 0.2s ease,
+      transform 0.2s ease;
+  }
+  .mobile-menu[data-open='true'] .menu-item {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.5s ease calc(0.25s + var(--i) * 0.05s),
+      transform 0.5s cubic-bezier(0.16, 1, 0.3, 1) calc(0.25s + var(--i) * 0.05s);
+  }
+  .burger-line {
+    transition:
+      transform 0.35s cubic-bezier(0.76, 0, 0.24, 1),
+      top 0.35s cubic-bezier(0.76, 0, 0.24, 1);
+  }
+  [aria-expanded='true'] .burger-line {
+    top: 21.5px;
+  }
+  [aria-expanded='true'] .burger-line:first-child {
+    transform: rotate(45deg);
+  }
+  [aria-expanded='true'] .burger-line:last-child {
+    transform: rotate(-45deg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mobile-menu,
+    .mobile-menu[data-open='true'],
+    .menu-item,
+    .mobile-menu[data-open='true'] .menu-item,
+    .burger-line {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const header = document.getElementById('site-header')!;
+  const toggle = document.getElementById('menu-toggle')!;
+  const menu = document.getElementById('mobile-menu')!;
+
+  const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
+  const setSolid = () => {
+    header.dataset.solid = String(header.dataset.always === 'true' || window.scrollY > 40);
+  };
+  const setOpen = (open: boolean) => {
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
+    menu.dataset.open = String(open);
+    menu.inert = !open;
+    header.dataset.menu = open ? 'open' : 'closed';
+    document.documentElement.style.overflow = open ? 'hidden' : '';
+  };
+
+  toggle.addEventListener('click', () => setOpen(!isOpen()));
+  menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && isOpen()) setOpen(false);
+  });
+  window.matchMedia('(min-width: 1024px)').addEventListener('change', (e) => e.matches && setOpen(false));
+  window.addEventListener('scroll', setSolid, { passive: true });
+  setSolid();
+</script>

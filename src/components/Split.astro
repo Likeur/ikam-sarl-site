@@ -1,0 +1,37 @@
+---
+// Section coupée en deux : une photo bord à bord sur toute la hauteur, le contenu de l'autre côté.
+import type { ImageMetadata } from 'astro';
+import Photo from './Photo.astro';
+
+interface Props {
+  id?: string;
+  src: ImageMetadata;
+  alt: string;
+  side?: 'left' | 'right';
+  /** apparition de la photo ; par défaut un rideau venant du côté de la photo */
+  anim?: 'up' | 'left' | 'right' | 'center' | 'zoom';
+  class?: string;
+}
+const { id, src, alt, side = 'right', anim = side, class: cls = 'bg-white' } = Astro.props;
+---
+
+<section id={id} class:list={['relative isolate grid overflow-hidden lg:grid-cols-2', cls]}>
+  <Photo
+    src={src}
+    alt={alt}
+    width={960}
+    ratio={5 / 6}
+    anim={anim}
+    sizes="(min-width: 1024px) 50vw, 100vw"
+    class:list={['aspect-[4/3] lg:aspect-auto lg:min-h-[640px]', side === 'left' ? 'lg:order-first' : 'lg:order-last']}
+  />
+  <div
+    class:list={[
+      'flex flex-col justify-center px-5 py-20 sm:px-8 sm:py-24',
+      side === 'left' ? 'lg:pad-edge-r lg:pl-16 xl:pl-20' : 'lg:pad-edge-l lg:pr-16 xl:pr-20',
+    ]}
+  >
+    <slot />
+  </div>
+  <slot name="decor" />
+</section>

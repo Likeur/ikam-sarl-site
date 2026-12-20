@@ -1,0 +1,24 @@
+---
+// Bandeau photo plein cadre avec une phrase forte par-dessus.
+import type { ImageMetadata } from 'astro';
+import Photo from './Photo.astro';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  quote: string;
+  caption?: string;
+}
+const { src, alt, quote, caption } = Astro.props;
+---
+
+<section class="relative isolate flex min-h-[70vh] items-end overflow-hidden bg-navy text-white sm:min-h-[80vh]">
+  <Photo src={src} alt={alt} width={1440} maxWidth={1920} quality={38} anim="zoom" ratio={9 / 16} sizes="max(100vw, 142vh)" class="absolute inset-0 -z-20" />
+  <div class="absolute inset-0 -z-10 bg-gradient-to-t from-navy-deep/85 via-navy-deep/30 to-transparent"></div>
+  <div class="container-ikam pb-16 sm:pb-20">
+    <p data-reveal class="font-display max-w-3xl text-3xl font-bold leading-tight tracking-tight text-balance sm:text-5xl">
+      {quote}
+    </p>
+    {caption && <p data-reveal style="--d:120ms" class="mt-5 text-white/70">{caption}</p>}
+  </div>
+</section>

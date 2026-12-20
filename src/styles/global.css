@@ -1,0 +1,112 @@
+@import "tailwindcss";
+@import "@fontsource-variable/montserrat";
+
+/* Charte IKAM — Identité visuelle, novembre 2026 */
+@theme {
+  --color-navy: #092a3b;        /* Primaire : bleu foncé */
+  --color-navy-deep: #061d29;
+  --color-gold: #d9a75a;        /* Primaire : ocre doré */
+  --color-gold-soft: #e8c48d;
+  --color-emerald: #06644b;     /* Secondaire : vert émeraude */
+  --color-coral: #ff5722;       /* Secondaire : orange corail */
+  --color-cream: #fdfeec;       /* Secondaire : crème très pâle */
+  --color-marine: #000080;      /* Secondaire : bleu marine standard */
+
+  --font-sans: "Montserrat Variable", ui-sans-serif, system-ui, sans-serif;
+  /* La charte utilise Neue Power pour les titres : déposez le fichier sous licence
+     dans public/fonts et ajoutez son @font-face pour l'activer ici. */
+  --font-display: "Neue Power", "Montserrat Variable", ui-sans-serif, sans-serif;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    @apply bg-white text-navy font-sans;
+  }
+  ::selection {
+    @apply bg-gold text-navy;
+  }
+}
+
+/* Marge latérale identique à celle du container, pour les mises en page qui débordent jusqu'au bord */
+@utility pad-edge-l {
+  padding-left: max(1.25rem, calc((100vw - 80rem) / 2 + 2rem));
+}
+@utility pad-edge-r {
+  padding-right: max(1.25rem, calc((100vw - 80rem) / 2 + 2rem));
+}
+
+@utility container-ikam {
+  @apply mx-auto w-full max-w-7xl px-5 sm:px-8;
+}
+
+/* Apparition au défilement (déclenchée après le loader) */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.9s var(--ease-out-expo),
+    transform 0.9s var(--ease-out-expo);
+  transition-delay: var(--d, 0ms);
+}
+.js [data-reveal='img'] {
+  opacity: 1;
+  transform: none;
+}
+/* Le découpage est sur le conteneur interne : l'élément observé garde sa taille réelle.
+   Plusieurs façons d'apparaître (data-anim), pour ne pas répéter le même effet partout. */
+.js [data-reveal='img'] .reveal-inner {
+  clip-path: inset(100% 0 0 0);
+  transition:
+    clip-path 1.1s var(--ease-out-expo),
+    opacity 1.2s var(--ease-out-expo);
+  transition-delay: var(--d, 0ms);
+}
+.js [data-reveal='img'] img {
+  transform: scale(1.12);
+  transition: transform 1.6s var(--ease-out-expo);
+  transition-delay: var(--d, 0ms);
+}
+/* rideau depuis la gauche */
+.js [data-anim='left'] .reveal-inner { clip-path: inset(0 100% 0 0); }
+.js [data-anim='left'] img { transform: translateX(-8%) scale(1.1); }
+/* rideau depuis la droite */
+.js [data-anim='right'] .reveal-inner { clip-path: inset(0 0 0 100%); }
+.js [data-anim='right'] img { transform: translateX(8%) scale(1.1); }
+/* ouverture depuis le centre */
+.js [data-anim='center'] .reveal-inner { clip-path: inset(18% 18% 18% 18%); opacity: 0; }
+.js [data-anim='center'] img { transform: scale(1.18); }
+/* fondu avec léger recul de l'image, pour les grandes photos plein cadre */
+.js [data-anim='zoom'] .reveal-inner { clip-path: inset(0 0 0 0); opacity: 0; }
+.js [data-anim='zoom'] img { transform: scale(1.22); transition-duration: 2.4s; }
+
+.js [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+.js [data-reveal='img'].is-in .reveal-inner {
+  clip-path: inset(0 0 0 0);
+  opacity: 1;
+}
+.js [data-reveal='img'].is-in img {
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .js [data-reveal],
+  .js [data-reveal='img'],
+  .js [data-reveal='img'] .reveal-inner,
+  .js [data-reveal='img'] img {
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+    opacity: 1;
+    transition: none;
+  }
+}

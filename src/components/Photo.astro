@@ -1,0 +1,62 @@
+---
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+
+interface Props {
+  /** image locale importée (src/assets) */
+  src: ImageMetadata;
+  alt: string;
+  /** largeur d'affichage de référence, en px */
+  width?: number;
+  /** hauteur / largeur du recadrage */
+  ratio?: number;
+  sizes?: string;
+  class?: string;
+  delay?: number;
+  /** révélation animée au défilement */
+  reveal?: boolean;
+  /** image visible dès l'arrivée sur la page */
+  eager?: boolean;
+  /** plus grande variante générée, en px (par défaut : 1,5 × width) */
+  maxWidth?: number;
+  /** qualité AVIF (0-100) ; à baisser pour les photos sous un voile sombre */
+  quality?: number;
+  /** façon d'apparaître : depuis le bas (défaut), la gauche, la droite, le centre, ou en fondu zoomé */
+  anim?: 'up' | 'left' | 'right' | 'center' | 'zoom';
+}
+const { src, alt, width = 800, ratio = 3 / 4, sizes = '100vw', class: cls = '', delay = 0, reveal = true, eager = false, maxWidth, quality = 48, anim = 'up' } = Astro.props;
+const height = Math.round(width * ratio);
+
+// Paliers de largeur : le navigateur choisit le plus petit qui couvre l'écran (densité comprise).
+// Plafonnés à 1,5 × la largeur d'affichage (au-delà, l'œil ne voit plus la différence, le poids si)
+// et à la taille de la source, pour ne jamais agrandir une image.
+const LADDER = [360, 540, 720, 960, 1280, 1600, 1920, 2400];
+const limit = Math.floor(Math.min(maxWidth ?? width * 1.5, src.width, src.height / ratio));
+const widths = [...LADDER.filter((w) => w < limit), limit];
+
+// Variantes recadrées au bon ratio, en AVIF (prioritaire) et WebP, générées au build.
+const gen = (format: 'avif' | 'webp', quality: number) =>
+  Promise.all(widths.map((w) => getImage({ src, width: w, height: Math.round(w * ratio), fit: 'cover', format, quality })));
+const [avif, webp] = await Promise.all([gen('avif', quality), gen('webp', quality + 17)]);
+const toSet = (list: typeof webp) => list.map((o, i) => `${o.src} ${widths[i]}w`).join(', ');
+const i = widths.findIndex((w) => w >= width);
+const fallback = webp[i === -1 ? webp.length - 1 : i].src;
+---
+
+<div data-reveal={reveal ? 'img' : undefined} data-anim={reveal && anim !== 'up' ? anim : undefined} style={`--d:${delay}ms`} class:list={['overflow-hidden bg-navy/10', cls]}>
+  <picture class="reveal-inner block h-full w-full">
+    <source type="image/avif" srcset={toSet(avif)} sizes={sizes} />
+    <img
+      src={fallback}
+      srcset={toSet(webp)}
+      sizes={sizes}
+      width={width}
+      height={height}
+      alt={alt}
+      loading={eager ? 'eager' : 'lazy'}
+      fetchpriority={eager ? 'high' : 'auto'}
+      decoding="async"
+      class="h-full w-full object-cover"
+    />
+  </picture>
+</div>

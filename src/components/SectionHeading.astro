@@ -1,0 +1,21 @@
+---
+interface Props {
+  title: string;
+  tone?: 'light' | 'dark';
+  class?: string;
+}
+const { title, tone = 'light', class: cls = '' } = Astro.props;
+---
+
+<div class={cls}>
+  <h2
+    data-reveal
+    class:list={[
+      'font-display text-3xl font-bold leading-[1.1] tracking-tight text-balance sm:text-4xl',
+      tone === 'dark' ? 'text-white' : 'text-navy',
+    ]}
+  >
+    {title}
+  </h2>
+  <slot />
+</div>

@@ -1,0 +1,33 @@
+---
+import Icon from './Icon.astro';
+import Split from './Split.astro';
+import SectionHeading from './SectionHeading.astro';
+import ecran from '../assets/brand/mockup-ecran.jpg';
+---
+
+<Split id="partenariats" src={ecran} alt="Le logo IKAM projeté sur grand écran lors d'un événement" side="right" anim="center" class="bg-emerald text-white">
+  <SectionHeading title="Grandir ensemble, investir dans l'avenir." tone="dark" />
+  <div class="mt-6 space-y-5 text-lg leading-relaxed text-white/80">
+    <p data-reveal>
+      IKAM SARL reste ouverte aux collaborations commerciales, aux partenariats stratégiques, aux opportunités d'investissement et aux initiatives susceptibles de contribuer au développement de ses différents secteurs d'activité.
+    </p>
+    <p data-reveal style="--d:80ms">Nous croyons en la force des partenariats et en la complémentarité des compétences pour concrétiser des projets ambitieux.</p>
+    <p data-reveal style="--d:160ms">
+      Que vous soyez une entreprise, un investisseur, un fournisseur ou un partenaire potentiel, nous sommes disposés à étudier les possibilités de collaboration.
+    </p>
+  </div>
+
+  <div data-reveal style="--d:220ms">
+    <a href="#contact" class="mt-10 inline-flex items-center gap-2 rounded-full bg-gold px-6 py-3.5 font-semibold text-navy hover:bg-gold-soft">
+      Proposer un partenariat <Icon name="arrowRight" class="size-4" strokeWidth={2} />
+    </a>
+  </div>
+
+  <svg slot="decor" class="pointer-events-none absolute inset-0 -z-10 h-full w-full" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1440 900" aria-hidden="true">
+    <g fill="none" stroke="currentColor" class="text-white/10">
+      <circle cx="0" cy="900" r="380" />
+      <circle cx="0" cy="900" r="620" />
+      <circle cx="0" cy="900" r="880" />
+    </g>
+  </svg>
+</Split>

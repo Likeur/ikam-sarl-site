@@ -1,0 +1,22 @@
+---
+import Split from './Split.astro';
+import SectionHeading from './SectionHeading.astro';
+import { commitments, photos } from '../data/site';
+---
+
+<Split id="pourquoi" src={photos.partenariat.src} alt={photos.partenariat.alt} side="left">
+  <SectionHeading title="Un partenaire, plusieurs perspectives de développement." />
+  <p data-reveal class="mt-6 text-xl leading-relaxed text-navy">
+    Choisir IKAM SARL, c'est s'ouvrir à une collaboration fondée sur une vision globale des opportunités économiques.
+  </p>
+  <p data-reveal class="mt-4 leading-relaxed text-navy/70">
+    Notre diversité sectorielle nous permet d'aborder différents marchés, de développer des synergies entre activités et de rechercher des solutions adaptées aux exigences de chaque projet. Nous accordons une attention particulière à la qualité des relations professionnelles, à la fiabilité de nos engagements et à la recherche de partenariats mutuellement bénéfiques.
+  </p>
+
+  <div data-reveal class="mt-10 bg-gold p-7 text-navy sm:p-8">
+    <h3 class="text-lg font-bold">Nos engagements</h3>
+    <ul class="mt-4 grid gap-x-8 sm:grid-cols-2">
+      {commitments.map((c) => <li class="border-t border-navy/15 py-3 font-medium leading-snug">{c}</li>)}
+    </ul>
+  </div>
+</Split>

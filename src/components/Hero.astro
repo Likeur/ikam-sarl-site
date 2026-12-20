@@ -1,0 +1,195 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+---
+
+<section id="accueil" class="hero relative isolate overflow-hidden bg-navy text-white">
+  <!-- Lignes abstraites, fixes -->
+  <svg class="pointer-events-none absolute inset-0 -z-20 h-full w-full" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1440 900" aria-hidden="true">
+    <g fill="none" stroke="currentColor" class="text-gold/15" stroke-width="1">
+      <circle cx="1060" cy="900" r="260" />
+      <circle cx="1060" cy="900" r="430" />
+      <circle cx="1060" cy="900" r="620" />
+      <circle cx="1060" cy="900" r="840" />
+      <path d="M1060 900 L1060 0" />
+    </g>
+  </svg>
+  <!-- Traits lumineux qui circulent de temps en temps dans les lignes (dessinés à part, sur leur propre calque) -->
+  <canvas id="hero-comets" class="pointer-events-none absolute inset-0 -z-10 h-full w-full" aria-hidden="true"></canvas>
+
+  <div class="container-ikam grid min-h-[100svh] grid-cols-1 items-center gap-10 pb-20 pt-32 lg:grid-cols-12">
+    <div class="relative z-10 lg:col-span-8">
+      <h1 data-reveal class="font-display text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl lg:text-[3.25rem] xl:text-[3.5rem]">
+        <span class="lg:block lg:whitespace-nowrap">Construire des opportunités,</span>{" "}
+        <span class="text-gold lg:block lg:whitespace-nowrap">développer des solutions,</span>{" "}
+        <span class="lg:block lg:whitespace-nowrap">créer de la valeur.</span>
+      </h1>
+      <p data-reveal style="--d:100ms" class="mt-6 max-w-xl text-lg leading-relaxed text-white/75">
+        Bienvenue chez IKAM SARL. Une vision multisectorielle au service du développement et des opportunités.
+      </p>
+      <div data-reveal style="--d:200ms" class="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+        <a href="#activites" class="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gold px-6 py-3.5 font-semibold text-navy hover:bg-gold-soft sm:w-auto">
+          Nos activités <Icon name="arrowRight" class="size-4" strokeWidth={2} />
+        </a>
+        <a href="#partenariats" class="inline-flex w-full items-center justify-center rounded-full border border-white/25 px-6 py-3.5 font-semibold text-white hover:border-white/60 sm:w-auto">
+          Devenir partenaire
+        </a>
+      </div>
+    </div>
+
+    <div class="relative hidden aspect-square w-full items-center justify-center lg:col-span-4 lg:flex">
+      <!-- Symbole plat : uniquement si la 3D est impossible (pas de WebGL, mouvement réduit) -->
+      <div id="symbol-flat" hidden>
+        <Logo variant="symbol" class="w-64 xl:w-72" symbolClass="fill-gold" title="" />
+      </div>
+      <div id="symbol-3d" class="pointer-events-none absolute inset-[-25%] opacity-0 transition-opacity duration-700"></div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hero = document.getElementById('accueil')!;
+
+  /* ---------- Symbole 3D ---------- */
+  const host = document.getElementById('symbol-3d');
+  const flat = document.getElementById('symbol-flat');
+
+  const hasWebGL = () => {
+    try {
+      const c = document.createElement('canvas');
+      return !!(c.getContext('webgl2') || c.getContext('webgl'));
+    } catch {
+      return false;
+    }
+  };
+
+  async function startSymbol() {
+    if (!host || !matchMedia('(min-width: 1024px)').matches) return;
+    if (reduced || !hasWebGL()) {
+      flat?.removeAttribute('hidden');
+      return;
+    }
+    const { mountSymbol3D } = await import('../scripts/symbol3d');
+    mountSymbol3D(host, () => host.classList.remove('opacity-0'));
+  }
+
+  /* ---------- Traits lumineux ---------- */
+  const cv = document.getElementById('hero-comets') as HTMLCanvasElement | null;
+  const ctx = cv?.getContext('2d');
+  const CX = 1060;
+  const CY = 900;
+  const RADII = [260, 430, 620, 840];
+  const RAYS = [-Math.PI / 2];
+
+  type Comet = { kind: 'arc' | 'ray'; r: number; a0: number; dir: number; born: number; life: number };
+  const comets: Comet[] = [];
+  let heroVisible = true;
+  let raf = 0;
+
+  // Repère du SVG (viewBox 1440×900, « slice ») → pixels du canvas.
+  let s = 1, ox = 0, oy = 0, dpr = 1;
+  const fit = () => {
+    if (!cv) return;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = cv.clientWidth, h = cv.clientHeight;
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+    s = Math.max(w / 1440, h / 900);
+    ox = (w - 1440 * s) / 2;
+    oy = (h - 900 * s) / 2;
+  };
+  const P = (x: number, y: number): [number, number] => [(x * s + ox) * dpr, (y * s + oy) * dpr];
+
+  const spawn = (now: number) => {
+    const arc = Math.random() < 0.8;
+    comets.push(
+      arc
+        ? {
+            kind: 'arc',
+            r: RADII[Math.floor(Math.random() * RADII.length)],
+            a0: Math.PI + 0.25 + Math.random() * (Math.PI - 0.5), // moitié haute des arcs
+            dir: Math.random() < 0.5 ? -1 : 1,
+            born: now,
+            life: 2600 + Math.random() * 1400,
+          }
+        : { kind: 'ray', r: 0, a0: RAYS[Math.floor(Math.random() * RAYS.length)], dir: 1, born: now, life: 2400 + Math.random() * 800 },
+    );
+  };
+
+  const drawComet = (c: Comet, now: number) => {
+    const t = (now - c.born) / c.life;
+    const fade = Math.sin(Math.PI * Math.min(Math.max(t, 0), 1)); // apparaît puis s'éteint
+    const SEG = 18;
+    ctx!.lineCap = 'round';
+    for (let k = 0; k < SEG; k++) {
+      const f0 = k / SEG, f1 = (k + 1) / SEG; // 0 = bout de la traîne, 1 = tête
+      let x0: number, y0: number, x1: number, y1: number;
+      if (c.kind === 'arc') {
+        const head = c.a0 + c.dir * t * 0.9;
+        const tail = 0.22;
+        const a0 = head - c.dir * tail * (1 - f0), a1 = head - c.dir * tail * (1 - f1);
+        [x0, y0] = P(CX + c.r * Math.cos(a0), CY + c.r * Math.sin(a0));
+        [x1, y1] = P(CX + c.r * Math.cos(a1), CY + c.r * Math.sin(a1));
+      } else {
+        const head = 180 + t * 760;
+        const tail = 140;
+        const d0 = head - tail * (1 - f0), d1 = head - tail * (1 - f1);
+        [x0, y0] = P(CX + d0 * Math.cos(c.a0), CY + d0 * Math.sin(c.a0));
+        [x1, y1] = P(CX + d1 * Math.cos(c.a0), CY + d1 * Math.sin(c.a0));
+      }
+      const a = fade * f1 * f1;
+      // halo large et doux, puis cœur fin et lumineux
+      ctx!.strokeStyle = `rgba(217,167,90,${a * 0.22})`;
+      ctx!.lineWidth = 6 * dpr;
+      ctx!.beginPath(); ctx!.moveTo(x0, y0); ctx!.lineTo(x1, y1); ctx!.stroke();
+      ctx!.strokeStyle = `rgba(245,214,160,${a * 0.95})`;
+      ctx!.lineWidth = 1.5 * dpr;
+      ctx!.beginPath(); ctx!.moveTo(x0, y0); ctx!.lineTo(x1, y1); ctx!.stroke();
+    }
+    return t < 1;
+  };
+
+  const tick = (now: number) => {
+    raf = 0;
+    if (!ctx || !cv) return;
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    for (let i = comets.length - 1; i >= 0; i--) if (!drawComet(comets[i], now)) comets.splice(i, 1);
+    if (comets.length) raf = requestAnimationFrame(tick); // l'animation s'arrête dès qu'aucun trait n'est en vol
+  };
+
+  // Un trait toutes les 2,5 à 5 s environ ; rien n'est calculé entre deux passages.
+  const schedule = () => {
+    const wait = 2500 + Math.random() * 2500;
+    window.setTimeout(() => {
+      if (heroVisible && !document.hidden) {
+        const now = performance.now();
+        spawn(now);
+        if (Math.random() < 0.3) spawn(now + 600);
+        if (!raf) raf = requestAnimationFrame(tick);
+      }
+      schedule();
+    }, wait);
+  };
+
+  function startComets() {
+    if (!cv || !ctx || reduced) return;
+    fit();
+    new ResizeObserver(fit).observe(cv);
+    new IntersectionObserver(([e]) => (heroVisible = e.isIntersecting)).observe(hero);
+    window.setTimeout(() => {
+      spawn(performance.now());
+      raf = requestAnimationFrame(tick);
+      schedule();
+    }, 1200);
+  }
+
+  const start = () => {
+    startSymbol();
+    startComets();
+  };
+  // Après le loader (ou tout de suite s'il est déjà passé).
+  const root = document.documentElement.classList;
+  if (root.contains('is-ready') || root.contains('no-loader')) start();
+  else window.addEventListener('ikam:ready', start, { once: true });
+</script>

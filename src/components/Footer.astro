@@ -1,0 +1,48 @@
+---
+import Logo from './Logo.astro';
+import { site, nav } from '../data/site';
+const year = 2026;
+---
+
+<footer class="overflow-hidden bg-navy text-white">
+  <div class="container-ikam py-20">
+    <div class="grid gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        <Logo class="h-10 w-auto" wordClass="fill-white" />
+        <p class="mt-6 max-w-sm text-lg leading-relaxed text-white/70">{site.tagline}</p>
+        <p class="mt-6 max-w-sm text-sm text-white/50">Votre partenaire pour des perspectives multiples et un développement durable.</p>
+      </div>
+
+      <nav aria-label="Pied de page" class="lg:col-span-3">
+        <p class="font-semibold text-gold">Navigation</p>
+        <ul class="mt-6 space-y-3">
+          {nav.map((n) => <li><a href={n.href} class="text-white/75 hover:text-gold">{n.label}</a></li>)}
+          <li><a href="/mentions-legales" class="text-white/75 hover:text-gold">Mentions légales</a></li>
+        </ul>
+      </nav>
+
+      <div class="lg:col-span-4">
+        <p class="font-semibold text-gold">Identification</p>
+        <dl class="mt-6 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+          {
+            site.legal.map((l) => (
+              <>
+                <dt class="text-white/50">{l.label}</dt>
+                <dd class="font-medium tabular-nums text-white/85">{l.value}</dd>
+              </>
+            ))
+          }
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="border-t border-white/10">
+    <div class="container-ikam flex flex-col gap-3 py-6 text-sm text-white/50 sm:flex-row sm:items-center sm:justify-between">
+      <p>© {year} IKAM SARL. Tous droits réservés.</p>
+      <p>{site.contact.location}</p>
+    </div>
+  </div>
+
+  <Logo variant="wordmark" class="pointer-events-none mx-auto -mb-[3%] block w-[92%] select-none opacity-[0.05]" wordClass="fill-white" title="" />
+</footer>

@@ -1,0 +1,54 @@
+---
+import Split from './Split.astro';
+import SectionHeading from './SectionHeading.astro';
+import { values } from '../data/site';
+import carte from '../assets/brand/mockup-carte.jpg';
+---
+
+<Split id="a-propos" src={carte} alt="Carte de visite IKAM" side="right">
+  <SectionHeading title="Qui sommes‑nous ?" />
+  <div class="mt-6 space-y-5 text-lg leading-relaxed text-navy/75">
+    <p data-reveal>
+      IKAM SARL est une société à responsabilité limitée dont les activités couvrent plusieurs secteurs économiques complémentaires.
+    </p>
+    <p data-reveal style="--d:80ms">
+      Notre approche repose sur la diversification, la recherche d'opportunités commerciales, le développement de partenariats stratégiques et la mise en œuvre de solutions adaptées aux réalités du marché.
+    </p>
+    <p data-reveal style="--d:160ms">
+      Grâce à une vision ouverte sur différents secteurs d'activité, nous entendons participer activement au développement économique, favoriser les échanges commerciaux et contribuer à la création de valeur en République Démocratique du Congo et à l'international.
+    </p>
+  </div>
+</Split>
+
+<section class="bg-white pb-24 pt-4 sm:pb-28">
+  <div class="container-ikam">
+    <div class="grid gap-6 md:grid-cols-2">
+      <article data-reveal class="bg-emerald p-10 text-white">
+        <h3 class="text-2xl font-bold">Notre mission</h3>
+        <p class="mt-4 text-lg leading-relaxed text-white/80">
+          Développer et proposer des solutions commerciales, industrielles et de services répondant aux besoins de nos partenaires et clients, tout en valorisant les opportunités d'investissement et de croissance dans différents secteurs économiques.
+        </p>
+      </article>
+      <article data-reveal style="--d:120ms" class="bg-navy p-10 text-white">
+        <h3 class="text-2xl font-bold">Notre vision</h3>
+        <p class="mt-4 text-lg leading-relaxed text-white/80">
+          Devenir un acteur multisectoriel reconnu pour sa capacité d'adaptation, son dynamisme commercial, la qualité de ses interventions et son engagement dans le développement de projets innovants et durables.
+        </p>
+      </article>
+    </div>
+
+    <div class="mt-24">
+      <h3 data-reveal class="text-2xl font-bold tracking-tight sm:text-3xl">Nos valeurs</h3>
+      <ul class="mt-10 grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          values.map((v, i) => (
+            <li data-reveal style={`--d:${(i % 3) * 90}ms`} class="border-t-2 border-gold pt-5">
+              <h4 class="text-lg font-bold">{v.title}</h4>
+              <p class="mt-2 leading-relaxed text-navy/70">{v.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>
