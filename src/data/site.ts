@@ -20,7 +20,11 @@ export const site = {
   tagline: 'Construire des opportunités, développer des solutions, créer de la valeur.',
   description:
     "IKAM SARL est une entreprise multisectorielle basée en République Démocratique du Congo : agroalimentaire, construction et immobilier, hôtellerie, conseil, automobile, logistique, numérique et environnement.",
-  url: 'https://ikam-sarl.com',
+  // Adresse publique du site. Sur Vercel, c'est l'adresse de production (le domaine perso dès qu'il est relié) ;
+  // en local, l'adresse ci-dessous sert de valeur par défaut.
+  url: process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : 'https://ikam-sarl.vercel.app',
   contact: {
     address: '', // À compléter
     phone: '', // À compléter, ex. '+243 000 000 000'
