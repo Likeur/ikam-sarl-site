@@ -1,7 +1,7 @@
 ---
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
-import { nav, site } from '../data/site';
+import { nav, site, withBase } from '../data/site';
 
 const { alwaysSolid = false } = Astro.props as { alwaysSolid?: boolean };
 ---
@@ -13,7 +13,7 @@ const { alwaysSolid = false } = Astro.props as { alwaysSolid?: boolean };
   class="fixed inset-x-0 top-0 z-50 transition-colors duration-300 data-[solid=true]:bg-navy data-[menu=open]:bg-transparent"
 >
   <div class="container-ikam flex h-18 items-center justify-between gap-6">
-    <a href="/#accueil" class="shrink-0" aria-label="IKAM SARL, accueil">
+    <a href={withBase('/#accueil')} class="shrink-0" aria-label="IKAM SARL, accueil">
       <Logo class="h-7 w-auto sm:h-8" wordClass="fill-white" />
     </a>
 
@@ -30,7 +30,7 @@ const { alwaysSolid = false } = Astro.props as { alwaysSolid?: boolean };
     </nav>
 
     <div class="flex items-center gap-3">
-      <a href="/#contact" class="hidden items-center gap-2 rounded-full bg-gold px-5 py-2.5 text-sm font-semibold text-navy hover:bg-gold-soft sm:inline-flex">
+      <a href={withBase('/#contact')} class="hidden items-center gap-2 rounded-full bg-gold px-5 py-2.5 text-sm font-semibold text-navy hover:bg-gold-soft sm:inline-flex">
         Nous contacter
       </a>
       <button

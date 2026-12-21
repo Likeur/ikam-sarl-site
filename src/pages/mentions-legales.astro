@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { site } from '../data/site';
+import { site, withBase } from '../data/site';
 ---
 
 <Layout title="Mentions légales" description="Mentions légales et identification de la société IKAM SARL." solidHeader>
@@ -39,6 +39,6 @@ import { site } from '../data/site';
       </div>
     </div>
 
-    <a href="/" class="mt-16 inline-flex items-center gap-2 font-semibold text-emerald hover:text-navy">← Retour à l'accueil</a>
+    <a href={withBase('/')} class="mt-16 inline-flex items-center gap-2 font-semibold text-emerald hover:text-navy">← Retour à l'accueil</a>
   </section>
 </Layout>

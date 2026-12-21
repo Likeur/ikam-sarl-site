@@ -21,8 +21,10 @@ export const site = {
   description:
     "IKAM SARL est une entreprise multisectorielle basée en République Démocratique du Congo : agroalimentaire, construction et immobilier, hôtellerie, conseil, automobile, logistique, numérique et environnement.",
   // Adresse publique du site. Sur Vercel, c'est l'adresse de production (le domaine perso dès qu'il est relié) ;
-  // en local, l'adresse ci-dessous sert de valeur par défaut.
-  url: process.env.VERCEL_PROJECT_PRODUCTION_URL
+  // sur GitHub Pages, SITE_ORIGIN est fourni par le workflow ; en local, valeur par défaut ci-dessous.
+  url: process.env.SITE_ORIGIN
+    ? process.env.SITE_ORIGIN
+    : process.env.VERCEL_PROJECT_PRODUCTION_URL
     ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
     : 'https://ikam-sarl.vercel.app',
   contact: {
@@ -48,12 +50,17 @@ export const photos = {
   route: { src: routeImg, alt: 'Vue aérienne d’une route qui traverse la forêt' },
 };
 
+// Préfixe les chemins internes avec le sous-chemin de déploiement
+// (vide sur Vercel, « /ikam-sarl-site » sur GitHub Pages).
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+export const withBase = (path: string) => `${base}${path}`;
+
 export const nav = [
-  { label: 'Accueil', href: '/#accueil' },
-  { label: 'À propos', href: '/#a-propos' },
-  { label: 'Nos activités', href: '/#activites' },
-  { label: 'Partenariats', href: '/#partenariats' },
-  { label: 'Contact', href: '/#contact' },
+  { label: 'Accueil', href: withBase('/#accueil') },
+  { label: 'À propos', href: withBase('/#a-propos') },
+  { label: 'Nos activités', href: withBase('/#activites') },
+  { label: 'Partenariats', href: withBase('/#partenariats') },
+  { label: 'Contact', href: withBase('/#contact') },
 ];
 
 export const activities = [

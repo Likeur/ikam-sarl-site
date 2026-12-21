@@ -1,6 +1,6 @@
 ---
 import Logo from './Logo.astro';
-import { site, nav } from '../data/site';
+import { site, nav, withBase } from '../data/site';
 const year = 2026;
 ---
 
@@ -17,7 +17,7 @@ const year = 2026;
         <p class="font-semibold text-gold">Navigation</p>
         <ul class="mt-6 space-y-3">
           {nav.map((n) => <li><a href={n.href} class="text-white/75 hover:text-gold">{n.label}</a></li>)}
-          <li><a href="/mentions-legales" class="text-white/75 hover:text-gold">Mentions légales</a></li>
+          <li><a href={withBase('/mentions-legales')} class="text-white/75 hover:text-gold">Mentions légales</a></li>
         </ul>
       </nav>
 
