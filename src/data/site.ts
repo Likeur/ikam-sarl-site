@@ -3,7 +3,7 @@ import bureauImg from '../assets/photos/bureau.jpg';
 import paysageImg from '../assets/photos/paysage.jpg';
 import routeImg from '../assets/photos/route.jpg';
 import agroalimentaireImg from '../assets/photos/agroalimentaire.jpg';
-import constructionImg from '../assets/photos/construction.jpg';
+import immobilierImg from '../assets/photos/immobilier.jpg';
 import hotellerieImg from '../assets/photos/hotellerie.jpg';
 import conseilImg from '../assets/photos/conseil.jpg';
 import automobileImg from '../assets/photos/automobile.jpg';
@@ -19,7 +19,7 @@ export const site = {
   name: 'IKAM SARL',
   tagline: 'Construire des opportunités, développer des solutions, créer de la valeur.',
   description:
-    "IKAM SARL est une entreprise multisectorielle basée en République Démocratique du Congo : agroalimentaire, construction et immobilier, hôtellerie, conseil, automobile, logistique, numérique et environnement.",
+    "IKAM SARL est une entreprise multisectorielle basée en République Démocratique du Congo : agroalimentaire, immobilier et fourniture de matériaux de construction, hôtellerie, conseil, automobile, logistique, numérique et environnement.",
   // Adresse publique du site. Sur Vercel, c'est l'adresse de production (le domaine perso dès qu'il est relié) ;
   // sur GitHub Pages, SITE_ORIGIN est fourni par le workflow ; en local, valeur par défaut ci-dessous.
   url: process.env.SITE_ORIGIN
@@ -74,11 +74,11 @@ export const activities = [
   },
   {
     n: '02',
-    title: 'Construction et immobilier',
+    title: 'Immobilier et matériaux de construction',
     icon: 'building',
-    image: constructionImg,
+    image: immobilierImg,
     alt: 'Façade d’immeuble blanche aux lignes épurées',
-    text: "Promotion immobilière, acquisition, vente et location de biens, travaux de construction, de rénovation et gestion immobilière.",
+    text: "Fourniture de matériaux de construction, acquisition, vente et location de biens, et gestion immobilière.",
   },
   {
     n: '03',
