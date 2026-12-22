@@ -3,7 +3,7 @@ import bureauImg from '../assets/photos/bureau.jpg';
 import paysageImg from '../assets/photos/paysage.jpg';
 import routeImg from '../assets/photos/route.jpg';
 import agroalimentaireImg from '../assets/photos/agroalimentaire.jpg';
-import immobilierImg from '../assets/photos/immobilier.jpg';
+import materiauxImg from '../assets/photos/materiaux.jpg';
 import hotellerieImg from '../assets/photos/hotellerie.jpg';
 import conseilImg from '../assets/photos/conseil.jpg';
 import automobileImg from '../assets/photos/automobile.jpg';
@@ -76,8 +76,8 @@ export const activities = [
     n: '02',
     title: 'Immobilier et matériaux de construction',
     icon: 'building',
-    image: immobilierImg,
-    alt: 'Façade d’immeuble blanche aux lignes épurées',
+    image: materiauxImg,
+    alt: 'Tubes d’acier empilés, vus de face',
     text: "Fourniture de matériaux de construction, acquisition, vente et location de biens, et gestion immobilière.",
   },
   {
