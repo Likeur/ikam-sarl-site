@@ -12,8 +12,7 @@ import numeriqueImg from '../assets/photos/numerique.jpg';
 import environnementImg from '../assets/photos/environnement.jpg';
 
 // Contenu central du site IKAM SARL.
-// Les coordonnées marquées « À compléter » dans le brief sont regroupées ici :
-// remplacez-les ici seulement, elles se mettent à jour partout sur le site.
+// Les coordonnées se modifient ici seulement, elles se mettent à jour partout sur le site.
 
 export const site = {
   name: 'IKAM SARL',
@@ -28,9 +27,9 @@ export const site = {
     ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
     : 'https://ikam-sarl.vercel.app',
   contact: {
-    address: '', // À compléter
-    phone: '', // À compléter, ex. '+243 000 000 000'
-    email: '', // À compléter, ex. 'contact@ikam-sarl.com'
+    address: 'Avenue Kinkotwe Gengoul, Quartier Météo 2, Arrêt Cabine, Lubumbashi, Haut-Katanga, RDC',
+    phone: '+243 997 744 332',
+    email: 'info@ikamsarl.com',
     location: 'République Démocratique du Congo',
   },
   legal: [

@@ -9,7 +9,6 @@ const items = [
   { icon: 'mapPin', label: 'Adresse', value: contact.address },
   { icon: 'phone', label: 'Téléphone', value: contact.phone, href: contact.phone && `tel:${contact.phone.replace(/\s/g, '')}` },
   { icon: 'mail', label: 'E-mail', value: contact.email, href: contact.email && `mailto:${contact.email}` },
-  { icon: 'globe', label: 'Localisation', value: contact.location },
 ] as const;
 ---
 
